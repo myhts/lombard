@@ -23,12 +23,9 @@ An AI pawnbroker game set in 1750s London, written in TypeScript. The design is 
 
 ### Issue tracker
 
-GitHub Issues for this repo, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-`ready-for-agent` marks tickets from `/to-tickets`; `wayfinder:map` and `wayfinder:<type>` mark planning maps and their
-decision tickets.
+None. This project opens no issues: the work is on `docs/scope.md`, and a new idea is a line under "Not built" there.
+The old issues are closed; `gh issue view <number>` still shows one. `docs/agents/issue-tracker.md` describes the old
+set-up, so don't follow it.
 
 ### Domain docs
 
@@ -36,28 +33,32 @@ Single context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/doma
 
 ## Build order
 
-- **Order:** section 12 of the plan. Work one slice at a time, and build only what the current slice's row lists.
-  Anything else, whether plumbing or a technique the plan schedules later (reranking, caching, a bigger model),
-  becomes an issue labelled `later`. Don't pull it forward yourself, even to fix a poor number: say which eval shows
-  the need, and the owner decides.
-- **Specs and tickets come from the pipeline, never by hand.**
-  - A slice goes through `/to-tickets` with its row in section 12 as the source. Most slices come out as one
-    ticket. A row with more than one PR's work (slices 8, 9 and 13) comes out as a few, each within the PR budget.
-  - Work of several tickets (the interface) goes through `/to-spec` first.
-  - The plan has already made a slice's decisions, so a slice skips `/grill-with-docs` unless something in it is still
-    unclear. This rule wins over the size rule under **Pipeline** below, which is for work that isn't a slice.
-- **Small first:** a slice starts on the sample sizes in section 12 and is scaled up only after its number exists.
+- **Order:** the slices on `docs/scope.md`, from the top, one at a time. A slice is built with
+  `/pipeline:implement scope`. There are no issues, and no `/to-spec` or `/to-tickets`.
+- **Slice numbers:** the scope page has its own. The plan's are written "plan slice 5".
+- **Nothing pulled forward:** a technique the plan schedules later (reranking, caching, a bigger model) stays under "Not
+  built", even to fix a poor number. Say which eval shows the need, and the owner decides.
+- **Small first:** a slice starts on the sample sizes in section 12 of the plan and is scaled up only after its number
+  exists.
 - **Mode by kind of code:** plumbing in `deliver`, AI logic in build-with-me. The stack card has the table.
 - **Pipeline version:** held between milestones. Don't suggest updating the plugin; the owner decides when.
 
 ## Pipeline
 
-Stack, commands and build mode: `docs/agents/stack.md`. A slice from section 12 follows **Build order** above. For
-any other work, choose the path by size:
+Stack, commands, size and build mode: `docs/agents/stack.md`. This project is **small**: the plan is one page,
+`docs/scope.md`.
 
+- **Scope:** build only what has a row on the scope page. Anything else, however sensible, is proposed as a line
+  under "Not built" and stays out until the owner moves it.
+- **Each slice:** `/pipeline:implement scope`. **Each PR:** `/pipeline:human-review <PR>`, then the human merges.
+- **Design card:** `/implement` shows one screen before any code: a sketch, each part and its job, and the
+  decisions that are yours. Nothing is built until you agree it.
+- **Traces:** each PR comes with a short trace in `docs/traces/`. It opens with that card and what was built
+  differently, and its command has already run. Read them in the order `docs/traces/README.md` gives;
+  `/pipeline:trace run` runs them all again.
+- **Simple means less behaviour, not fewer files.** Each file has one job. A plan, spec or ticket says what the work
+  does; it never fixes a list or a number of files.
 - **Tiny change** (one idea, easy to redo): make it, then open a PR.
-- **Anything bigger:** `/grill-with-docs` first; for an event-driven domain it also loads `event-storming`.
-- **Bigger than one session, or foggy:** `/wayfinder`, then `/to-spec` and `/to-tickets`.
-- **Each ticket:** `/implement <ticket>`. **Each PR:** `/human-review <PR>`, then the human merges.
-- **Between phases:** continue if the next phase needs this one's reasoning; otherwise clear, hand off, use a subagent
-  or compact, in that order.
+- **Not used here:** `/grill-with-docs`, `/to-spec` and `/to-tickets`. They belong to the full size;
+  `/pipeline:setup-project size` switches.
+- **Between phases:** start each command in a fresh session (`/clear`). End each phase by naming the next command.

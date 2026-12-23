@@ -20,8 +20,19 @@ wrote it; edit it by hand whenever the project changes.
 - **Versions held back:** TypeScript is pinned at 6.0.3; TS 7 (plan, section 11) waits until typescript-eslint
   supports it. Node stays on 24 LTS; Node 26 waits for prebuilt binaries of the Kafka client. Node 25 and later don't
   ship Corepack, so that move also needs `npm i -g corepack` before `corepack enable` in CI.
-- **Plugins:** `pipeline@kits`, held at 0.5.3 until the owner updates it at a milestone. Never update it in the
-  middle of a ticket or a slice.
+- **Plugins:** `pipeline@kits`; the owner updates it at a milestone. Never update it in the middle of a slice.
+
+## Size
+
+- **Size:** small
+  - **small:** hours to a couple of days, one person, one source document such as a brief. The plan is one page,
+    `docs/scope.md`: what the source asks for, the slices, and what is not built. `/pipeline:implement scope` builds a
+    slice. There is no grilling, spec or tickets. The budget is on the scope page, and `/pipeline:next` shows how much
+    of it is left.
+  - **full:** a product. `/grill-with-docs`, `/to-spec` and `/to-tickets`, then `/implement <ticket>`.
+- **Source:** `docs/plans/0011-lombard-ai-pawnbroker.md`, section 12
+- **To change it:** run `/pipeline:setup-project size`. For a new piece of small work, run
+  `/pipeline:setup-project scope <source>`.
 
 ## Commands
 
@@ -73,17 +84,30 @@ Every colour, face, size and timing is a token in `src/ui/theme.css`, and every 
 
   | Code | Mode |
   |---|---|
-  | Plumbing: config, CI, migrations, Docker, deploy, page layout, test fakes, the interface | `/implement <ticket> deliver` |
-  | AI logic: the tool loop, chunking, rank fusion, eval metrics, prompts, tool descriptions, limits, the judge | `/implement <ticket>` (build-with-me) |
+  | Plumbing: config, CI, migrations, Docker, deploy, page layout, test fakes, the interface | `/pipeline:implement scope deliver` |
+  | AI logic: the tool loop, chunking, rank fusion, eval metrics, prompts, tool descriptions, limits, the judge | `/pipeline:implement scope` (build-with-me) |
 
 - **The owner writes these blocks (MINE):** recall@k, the tool loop, `offer_loan`'s limits, the system prompt and tool
   descriptions, and the approval gate's logic (who decides, what runs after approval, checked again, and only once).
-- **When a ticket holds both kinds of code:**
+- **When a slice holds both kinds of code:**
   - A screen is interface whatever it shows. The rule the screen acts on belongs to the code behind it. The approval
     page's look is interface; the approval gate is AI logic.
-  - `/to-tickets` splits such work where it can, so each ticket has one mode.
-  - Where it can't, build-with-me wins: MINE exists only in that mode, so a ticket that holds a MINE block or any AI
+  - The scope page splits such work where it can, so each slice has one mode.
+  - Where it can't, build-with-me wins: MINE exists only in that mode, so a slice that holds a MINE block or any AI
     logic runs in build-with-me, and the implementer takes its plumbing blocks.
+
+## Traces
+
+- **Traces:** committed
+
+In deliver and build-with-me mode, `/implement` writes a short trace with every pull request, in `docs/traces/`: the
+design card you agreed before the code and what was built differently, then the path through the changed lines, at
+most 8 steps, and one command that walks it, already run. `/pipeline:trace tour` puts the traces in
+reading order and `/pipeline:trace run` runs them all again.
+
+- **local:** `docs/traces/` is in `.gitignore`. The traces stay on this machine, out of the repository's history.
+- **committed:** each trace goes in with its pull request.
+- **To change it:** edit the line, and add `docs/traces/` to `.gitignore` or take it out.
 
 ## Review models
 
@@ -116,13 +140,13 @@ is on, which is how every reviewer ran before this section existed.
 - **Eval numbers:** a PR that changes search, a prompt, a tool description or a tool's schema states the matching
   eval's numbers before and after the change in its body (plan, section 10). Green tests can't show this: they run
   against the model fake. The owner runs the eval, so `/implement` asks for the run before it opens the PR. The rule
-  starts when each eval exists: retrieval in slice 2, extraction in slice 3, grounding in slice 5, the shop eval in
-  slice 6.
+  starts when each eval exists (slices of `docs/scope.md`): retrieval in slice 6, grounding in slice 8, extraction in
+  slice 10. The shop eval isn't built yet.
 
 ## Deploy
 
-- **First deploy (slice 9):** Fly.io, with Neon's Postgres. It's an ordinary ticket through `/to-tickets` and
-  `/implement`; don't run `/deploy` for it, because `/deploy` sets up Kubernetes.
+- **First deploy (plan slice 9):** Fly.io, with Neon's Postgres. It isn't on the scope page yet. Don't run
+  `/deploy` for it, because `/deploy` sets up Kubernetes.
 - **Target for `/deploy`:** Kubernetes, with "The world moves" (plan, decision 11). The cluster isn't chosen yet: a
   research ticket picks the host then. The lines below are for that stage.
 - **Registry:** ghcr.io/myhts/lombard
